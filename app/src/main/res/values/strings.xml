@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ROBIN Camera</string>
+    <string name="camera_permission_needed">Camera permission is required to capture unprocessed RAW sensor data.</string>
+    <string name="storage_permission_needed">Photo access is used to browse your captured DNG files.</string>
+    <string name="zero_proc_badge">PURE RAW</string>
+    <string name="no_raw_cam">No RAW_SENSOR camera detected on this device.</string>
+</resources>

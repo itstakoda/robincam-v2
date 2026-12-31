@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0A0A0A"
+    android:keepScreenOn="true">
+
+    <!-- 1. Pure Black Top Utility Bar (FN 1 | Green Dot | FN 2) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="44dp"
+        android:background="#FF0A0A0A"
+        android:paddingHorizontal="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/btnFn1"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="FN 1"
+            android:textColor="#FFF5F5F5"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:typeface="monospace"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <View
+            android:id="@+id/statusDotGreen"
+            android:layout_width="5dp"
+            android:layout_height="5dp"
+            android:background="@drawable/bg_status_dot_green"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/btnFn2"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:text="FN 2"
+            android:textColor="#FFF5F5F5"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:typeface="monospace"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- 2. Viewfinder Canvas -->
+    <FrameLayout
+        android:id="@+id/viewfinderContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomDeck"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
+                android:id="@+id/viewfinderFrame"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintDimensionRatio="3:4"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+        <TextureView
+            android:id="@+id/texturePreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.pureraw.cam.OverlayView
+            android:id="@+id/overlayView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Subtle 60ms black-frame shutter flash overlay -->
+        <View
+            android:id="@+id/shutterFlashOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:background="#FF000000" />
+
+        <!-- Live Histogram (top-left inside viewfinder) -->
+        <com.pureraw.cam.HistogramView
+            android:id="@+id/histogramView"
+            android:layout_width="96dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="6dp"
+            android:alpha="0.85" />
+
+        <!-- Floating Look Description Card (shown when browsing Looks) -->
+        <TextView
+            android:id="@+id/tvLookDescriptionCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_translucent_card"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:text="Balanced neutral tone curve with faithful natural color rendition."
+            android:textColor="#FFF5F5F5"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Floating Lens Simulation Card (shown in Aperture Mode when switching lens) -->
+        <LinearLayout
+            android:id="@+id/lensSimulationCard"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_translucent_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivLensThumb"
+                android:layout_width="38dp"
+                android:layout_height="48dp"
+                android:contentDescription="Lens icon"
+                android:src="@drawable/ic_photo"
+                app:tint="#FFF5F5F5" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingEnd="24dp">
+
+                <TextView
+                    android:id="@+id/tvLensCardBrand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Summilux-M"
+                    android:textColor="#FFF5F5F5"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLensCardSpec"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:text="28 f/1.4 ASPH."
+                    android:textColor="#FFD0D0D5"
+                    android:textSize="13sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginHorizontal="104dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="4"
+            android:textColor="#FFF5F5F5"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvModeIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="4"
+            android:textColor="#FFF5F5F5"
+            android:textSize="11sp"
+            android:visibility="gone" />
+            </FrameLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+
+    <!-- 3. Bottom Control Deck -->
+    <LinearLayout
+        android:id="@+id/bottomDeck"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="#FF0A0A0A"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:paddingBottom="18dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Manual parameters (opened by the tune button): P/M | Shutter | ISO | EV | Focus | WB | Auto -->
+        <LinearLayout
+            android:id="@+id/paramStrip"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvExposureMode"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="P"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:typeface="monospace" />
+
+            <LinearLayout
+                android:id="@+id/dialShutter"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/labelShutter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="SHUTTER"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/valueShutter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialIso"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/labelIso"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="ISO"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/valueIso"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialEv"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/labelEv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="EV"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/valueEv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialFocus"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/labelFocus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="FOCUS"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/valueFocus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialWb"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/labelWb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="WB"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/valueWb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnResetAuto"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="AUTO"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:typeface="monospace" />
+        </LinearLayout>
+
+        <!-- Middle Control Strip: Grid | EV Ruler / Aperture Dial | Active Look Badge -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/middleControlStrip"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:paddingHorizontal="18dp">
+
+            <ImageButton
+                android:id="@+id/btnGrid"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Manual controls"
+                android:padding="6dp"
+                android:src="@drawable/ic_tune"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="#FFF5F5F5" />
+
+            <!-- P MODE: EV Compensation Ruler -->
+            <com.pureraw.cam.RulerSliderView
+                android:id="@+id/rulerSlider"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="16dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLookBadge"
+                app:layout_constraintStart_toEndOf="@id/btnGrid"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- A MODE: Horizontal Virtual Aperture Dial -->
+            <HorizontalScrollView
+                android:id="@+id/apertureDialScroll"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="16dp"
+                android:scrollbars="none"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLookBadge"
+                app:layout_constraintStart_toEndOf="@id/btnGrid"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <LinearLayout
+                    android:id="@+id/apertureDialContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- White balance chips share the ruler slot -->
+            <HorizontalScrollView
+                android:id="@+id/wbChipScroll"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="16dp"
+                android:scrollbars="none"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLookBadge"
+                app:layout_constraintStart_toEndOf="@id/btnGrid"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <LinearLayout
+                    android:id="@+id/wbChipRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- Stacked 2-line Active Look Badge -->
+            <TextView
+                android:id="@+id/btnLookBadge"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:lineSpacingMultiplier="0.95"
+                android:text="LOOK\nSTD"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:typeface="monospace"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Row: Focal Length Pill (P MODE) / Short Lens Code (A MODE) / Look Browser Strip -->
+        <FrameLayout
+            android:id="@+id/lensOrLookRow"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="4dp">
+
+            <!-- P MODE: Dark Pill with Hardware Focal Lengths (Active in solid Red Circle) -->
+            <LinearLayout
+                android:id="@+id/photoLensPill"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <TextView
+                    android:id="@+id/pillLens16"
+                    android:layout_width="46dp"
+                    android:layout_height="42dp"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="0.9"
+                    android:text="16\nmm"
+                    android:textColor="#FF8E8E93"
+                    android:textSize="11sp"
+                    android:typeface="monospace" />
+
+                <TextView
+                    android:id="@+id/pillLens24"
+                    android:layout_width="46dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="8dp"
+                    android:background="@drawable/bg_lens_active_red"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="0.9"
+                    android:text="24\nmm"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:typeface="monospace" />
+
+                <TextView
+                    android:id="@+id/pillLens70"
+                    android:layout_width="46dp"
+                    android:layout_height="42dp"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="0.9"
+                    android:text="70\nmm"
+                    android:textColor="#FF8E8E93"
+                    android:textSize="11sp"
+                    android:typeface="monospace" />
+            </LinearLayout>
+
+            <!-- A MODE: Centered Short Lens Preset Code + Tiny Red Dot -->
+            <LinearLayout
+                android:id="@+id/apertureLensCodeLayout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvApertureLensCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="0.95"
+                    android:text="28\nSLX"
+                    android:textColor="#FFF5F5F5"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:typeface="monospace" />
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_dot_red" />
+            </LinearLayout>
+
+            <!-- LOOK BROWSER: Horizontal Scrolling Look Codes -->
+            <HorizontalScrollView
+                android:id="@+id/lookBrowserScroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scrollbars="none"
+                android:visibility="gone"
+                tools:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/lookBrowserContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="20dp" />
+            </HorizontalScrollView>
+        </FrameLayout>
+
+        <!-- Primary Shutter Row: Gallery | Solid White Shutter | P/A MODE Box -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="22dp">
+
+            <ImageButton
+                android:id="@+id/btnGallery"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:contentDescription="Gallery"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_photo"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="#FFF5F5F5" />
+
+            <com.pureraw.cam.ShutterButtonView
+                android:id="@+id/btnShutter"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Mode Toggle Box: P MODE / A MODE / INFO -->
+            <TextView
+                android:id="@+id/btnModeToggle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_mode_box"
+                android:gravity="center"
+                android:lineSpacingMultiplier="0.95"
+                android:text="P\nMODE"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_dark"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="22dp">
+
+    <!-- Mode Tabs: PHOTO | APERTURE -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/tabSheetPhoto"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTabPhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="PHOTO"
+                android:textColor="#FFFFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorTabPhoto"
+                android:layout_width="48dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="6dp"
+                android:background="#FFE2001A" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tabSheetAperture"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTabAperture"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="APERTURE"
+                android:textColor="#FF8E8E93"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/indicatorTabAperture"
+                android:layout_width="64dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="6dp"
+                android:background="#FFE2001A"
+                android:visibility="invisible" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 4x2 Quick Menu Grid -->
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:columnCount="4"
+        android:rowCount="2">
+
+        <!-- Tile 1: Format -->
+        <LinearLayout
+            android:id="@+id/tileFormat"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTileFormat"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:text="RAW"
+                android:textColor="#FFF5F5F5"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Format"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 2: Looks -->
+        <LinearLayout
+            android:id="@+id/tileLooks"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTileLooks"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:lineSpacingMultiplier="0.9"
+                android:text="STD"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Looks"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 3: Flash -->
+        <LinearLayout
+            android:id="@+id/tileFlash"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivTileFlash"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:contentDescription="Flash"
+                android:padding="11dp"
+                android:src="@drawable/ic_flash_off"
+                app:tint="#FFF5F5F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Flash"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 4: Timer -->
+        <LinearLayout
+            android:id="@+id/tileTimer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTileTimer"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:text="OFF"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Timer"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 5: Grid -->
+        <LinearLayout
+            android:id="@+id/tileGrid"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:contentDescription="Grid"
+                android:padding="11dp"
+                android:src="@drawable/ic_tune"
+                app:tint="#FFF5F5F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Grid"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 6: Level -->
+        <LinearLayout
+            android:id="@+id/tileLevel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:gravity="center"
+                android:text="0°"
+                android:textColor="#FFF5F5F5"
+                android:textSize="12sp"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Level"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 7: Focus Peaking -->
+        <LinearLayout
+            android:id="@+id/tileFocusPeaking"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:gravity="center"
+                android:text="PEAK"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Peaking"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tile 8: Histogram -->
+        <LinearLayout
+            android:id="@+id/tileHistogram"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_margin="4dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_quick_tile"
+                android:gravity="center"
+                android:text="HIST"
+                android:textColor="#FFF5F5F5"
+                android:textSize="11sp"
+                android:typeface="monospace" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Histogram"
+                android:textColor="#FF8E8E93"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </GridLayout>
+
+    <!-- Footer: Battery % & Gear Settings -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="18dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvBatteryPercent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFeatureSettings="tnum"
+            android:text="95%"
+            android:textColor="#FF8E8E93"
+            android:textSize="12sp"
+            android:typeface="monospace" />
+
+        <ImageButton
+            android:id="@+id/btnOpenFullSettings"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Settings"
+            android:padding="6dp"
+            android:src="@drawable/ic_settings"
+            app:tint="#FF8E8E93" />
+    </LinearLayout>
+</LinearLayout>

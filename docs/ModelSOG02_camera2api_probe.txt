@@ -1,0 +1,516 @@
+Model:SOG02
+Manufacturer:Sony
+Build:12
+SDK:31
+------------------------------------------
+Camera ID: 0
+Camera Facing: BACK
+Physical Camera Ids: [2, 3]
+Hardware Support Level:FULL
+Manual exposure:1
+Auto exposure:1
+Auto exposure, always flash:1
+Auto exposure, auto flash:1
+Auto exposure, auto flash, red eye reduction:1
+AE Lock:1
+Compensation Range: [-6, 6]
+Compensation Step: 1/3
+Target FPS  Range: [1, 10]
+Target FPS  Range: [10, 10]
+Target FPS  Range: [1, 15]
+Target FPS  Range: [15, 15]
+Target FPS  Range: [1, 24]
+Target FPS  Range: [24, 24]
+Target FPS  Range: [1, 25]
+Target FPS  Range: [25, 25]
+Target FPS  Range: [1, 30]
+Target FPS  Range: [30, 30]
+Target FPS  Range: [1, 60]
+Target FPS  Range: [60, 60]
+Manual focus:1
+Auto focus:1
+Auto focus continuous picture:1
+Auto focus continuous video:1
+Auto focus macro:1
+Auto focus EDOF:0
+White balance off:1
+Automatic white balance:1
+WB: cloudy day:1
+WB: daylight:1
+WB: fluorescent:1
+WB: incandescent:1
+WB: shade:1
+WB: twilight:0
+WB: warm fluorescent:0
+AWB Lock:1
+RawCapture:1
+BurstCapture:1
+availableCapability: BACKWARD_COMPATIBLE
+availableCapability: MANUAL_SENSOR
+availableCapability: READ_SENSOR_SETTINGS
+availableCapability: MANUAL_POST_PROCESSING
+availableCapability: BURST_CAPTURE
+availableCapability: CONSTRAINED_HIGH_SPEED_VIDEO
+availableCapability: RAW
+availableCapability: LOGICAL_MULTI_CAMERA
+Stabilization Mode: Optical
+Stabilization Mode: Video
+previewSize: 4032 * 3024 (4:3)
+previewSize: 4032 * 2688 (3:2)
+previewSize: 4032 * 2268 (16:9)
+previewSize: 3024 * 3024 (1:1)
+previewSize: 3840 * 2160 (16:9)
+previewSize: 4032 * 1728 (7:3)
+previewSize: 3840 * 1644 (320:137)
+previewSize: 2520 * 1080 (7:3)
+previewSize: 1920 * 1440 (4:3)
+previewSize: 1920 * 1080 (16:9)
+previewSize: 1680 * 720 (7:3)
+previewSize: 1080 * 1080 (1:1)
+previewSize: 1280 * 720 (16:9)
+previewSize: 1080 * 720 (3:2)
+previewSize: 960 * 720 (4:3)
+previewSize: 720 * 720 (1:1)
+previewSize: 640 * 480 (4:3)
+previewSize: 320 * 240 (4:3)
+previewSize: 176 * 144 (11:9)
+photoSize: 4032 * 3024 (4:3)
+photoSize: 4032 * 2688 (3:2)
+photoSize: 4032 * 2268 (16:9)
+photoSize: 3024 * 3024 (1:1)
+photoSize: 3840 * 2160 (16:9)
+photoSize: 4032 * 1728 (7:3)
+photoSize: 3840 * 1644 (320:137)
+photoSize: 1920 * 1440 (4:3)
+photoSize: 1920 * 1080 (16:9)
+photoSize: 1080 * 1080 (1:1)
+photoSize: 1280 * 720 (16:9)
+photoSize: 640 * 480 (4:3)
+photoSize: 320 * 240 (4:3)
+videoSize: 4032 * 3024 (4:3)
+videoSize: 4032 * 2688 (3:2)
+videoSize: 4032 * 2268 (16:9)
+videoSize: 3024 * 3024 (1:1)
+videoSize: 3840 * 2160 (16:9)
+videoSize: 4032 * 1728 (7:3)
+videoSize: 3840 * 1644 (320:137)
+videoSize: 2520 * 1080 (7:3)
+videoSize: 1920 * 1440 (4:3)
+videoSize: 1920 * 1080 (16:9)
+videoSize: 1680 * 720 (7:3)
+videoSize: 1080 * 1080 (1:1)
+videoSize: 1280 * 720 (16:9)
+videoSize: 1080 * 720 (3:2)
+videoSize: 960 * 720 (4:3)
+videoSize: 720 * 720 (1:1)
+videoSize: 640 * 480 (4:3)
+videoSize: 320 * 240 (4:3)
+videoSize: 176 * 144 (11:9)
+------------------------------------------
+Camera ID: 1
+Camera Facing: FRONT
+Hardware Support Level:LIMITED
+Manual exposure:0
+Auto exposure:1
+Auto exposure, always flash:0
+Auto exposure, auto flash:0
+Auto exposure, auto flash, red eye reduction:0
+AE Lock:1
+Compensation Range: [-6, 6]
+Compensation Step: 1/3
+Target FPS  Range: [1, 10]
+Target FPS  Range: [10, 10]
+Target FPS  Range: [1, 15]
+Target FPS  Range: [15, 15]
+Target FPS  Range: [1, 24]
+Target FPS  Range: [24, 24]
+Target FPS  Range: [1, 25]
+Target FPS  Range: [25, 25]
+Target FPS  Range: [1, 30]
+Target FPS  Range: [30, 30]
+Manual focus:1
+Auto focus:0
+Auto focus continuous picture:0
+Auto focus continuous video:0
+Auto focus macro:0
+Auto focus EDOF:0
+White balance off:0
+Automatic white balance:1
+WB: cloudy day:1
+WB: daylight:1
+WB: fluorescent:1
+WB: incandescent:1
+WB: shade:1
+WB: twilight:0
+WB: warm fluorescent:0
+AWB Lock:1
+RawCapture:1
+BurstCapture:1
+availableCapability: BACKWARD_COMPATIBLE
+Stabilization Mode: Video
+previewSize: 3264 * 2448 (4:3)
+previewSize: 3264 * 2176 (3:2)
+previewSize: 3264 * 1836 (16:9)
+previewSize: 2448 * 2448 (1:1)
+previewSize: 3248 * 1392 (7:3)
+previewSize: 2520 * 1080 (7:3)
+previewSize: 1920 * 1440 (4:3)
+previewSize: 1920 * 1080 (16:9)
+previewSize: 1632 * 1224 (4:3)
+previewSize: 1680 * 720 (7:3)
+previewSize: 1080 * 1080 (1:1)
+previewSize: 1280 * 720 (16:9)
+previewSize: 1080 * 720 (3:2)
+previewSize: 960 * 720 (4:3)
+previewSize: 720 * 720 (1:1)
+previewSize: 816 * 612 (4:3)
+previewSize: 720 * 480 (3:2)
+previewSize: 640 * 480 (4:3)
+previewSize: 320 * 240 (4:3)
+previewSize: 176 * 144 (11:9)
+photoSize: 3264 * 2448 (4:3)
+photoSize: 3264 * 2176 (3:2)
+photoSize: 3264 * 1836 (16:9)
+photoSize: 2448 * 2448 (1:1)
+photoSize: 3248 * 1392 (7:3)
+photoSize: 2520 * 1080 (7:3)
+photoSize: 1920 * 1440 (4:3)
+photoSize: 1920 * 1080 (16:9)
+photoSize: 1080 * 1080 (1:1)
+photoSize: 1280 * 720 (16:9)
+photoSize: 640 * 480 (4:3)
+photoSize: 320 * 240 (4:3)
+videoSize: 3264 * 2448 (4:3)
+videoSize: 3264 * 2176 (3:2)
+videoSize: 3264 * 1836 (16:9)
+videoSize: 2448 * 2448 (1:1)
+videoSize: 3248 * 1392 (7:3)
+videoSize: 2520 * 1080 (7:3)
+videoSize: 1920 * 1440 (4:3)
+videoSize: 1920 * 1080 (16:9)
+videoSize: 1632 * 1224 (4:3)
+videoSize: 1680 * 720 (7:3)
+videoSize: 1080 * 1080 (1:1)
+videoSize: 1280 * 720 (16:9)
+videoSize: 1080 * 720 (3:2)
+videoSize: 960 * 720 (4:3)
+videoSize: 720 * 720 (1:1)
+videoSize: 816 * 612 (4:3)
+videoSize: 720 * 480 (3:2)
+videoSize: 640 * 480 (4:3)
+videoSize: 320 * 240 (4:3)
+videoSize: 176 * 144 (11:9)
+------------------------------------------
+Camera ID: 2
+Camera Facing: BACK
+Hardware Support Level:FULL
+Manual exposure:1
+Auto exposure:1
+Auto exposure, always flash:0
+Auto exposure, auto flash:0
+Auto exposure, auto flash, red eye reduction:0
+AE Lock:1
+Compensation Range: [-6, 6]
+Compensation Step: 1/3
+Target FPS  Range: [1, 10]
+Target FPS  Range: [10, 10]
+Target FPS  Range: [1, 15]
+Target FPS  Range: [15, 15]
+Target FPS  Range: [1, 24]
+Target FPS  Range: [24, 24]
+Target FPS  Range: [1, 25]
+Target FPS  Range: [25, 25]
+Target FPS  Range: [1, 30]
+Target FPS  Range: [30, 30]
+Target FPS  Range: [1, 60]
+Target FPS  Range: [60, 60]
+Manual focus:1
+Auto focus:1
+Auto focus continuous picture:1
+Auto focus continuous video:1
+Auto focus macro:1
+Auto focus EDOF:0
+White balance off:1
+Automatic white balance:1
+WB: cloudy day:1
+WB: daylight:1
+WB: fluorescent:1
+WB: incandescent:1
+WB: shade:1
+WB: twilight:0
+WB: warm fluorescent:0
+AWB Lock:1
+RawCapture:1
+BurstCapture:1
+availableCapability: BACKWARD_COMPATIBLE
+availableCapability: MANUAL_SENSOR
+availableCapability: READ_SENSOR_SETTINGS
+availableCapability: MANUAL_POST_PROCESSING
+availableCapability: BURST_CAPTURE
+availableCapability: CONSTRAINED_HIGH_SPEED_VIDEO
+availableCapability: MOTION_TRACKING
+availableCapability: RAW
+Stabilization Mode: Optical
+Stabilization Mode: Video
+previewSize: 4032 * 3024 (4:3)
+previewSize: 4032 * 2688 (3:2)
+previewSize: 4032 * 2268 (16:9)
+previewSize: 3024 * 3024 (1:1)
+previewSize: 3840 * 2160 (16:9)
+previewSize: 4032 * 1728 (7:3)
+previewSize: 3840 * 1644 (320:137)
+previewSize: 2520 * 1080 (7:3)
+previewSize: 1920 * 1080 (16:9)
+previewSize: 1680 * 720 (7:3)
+previewSize: 1080 * 1080 (1:1)
+previewSize: 1280 * 720 (16:9)
+previewSize: 1080 * 720 (3:2)
+previewSize: 960 * 720 (4:3)
+previewSize: 720 * 720 (1:1)
+previewSize: 640 * 480 (4:3)
+previewSize: 320 * 240 (4:3)
+previewSize: 176 * 144 (11:9)
+photoSize: 4032 * 3024 (4:3)
+photoSize: 4032 * 2688 (3:2)
+photoSize: 4032 * 2268 (16:9)
+photoSize: 3024 * 3024 (1:1)
+photoSize: 3840 * 2160 (16:9)
+photoSize: 4032 * 1728 (7:3)
+photoSize: 3840 * 1644 (320:137)
+photoSize: 1920 * 1080 (16:9)
+photoSize: 1080 * 1080 (1:1)
+photoSize: 1280 * 720 (16:9)
+photoSize: 640 * 480 (4:3)
+photoSize: 320 * 240 (4:3)
+videoSize: 4032 * 3024 (4:3)
+videoSize: 4032 * 2688 (3:2)
+videoSize: 4032 * 2268 (16:9)
+videoSize: 3024 * 3024 (1:1)
+videoSize: 3840 * 2160 (16:9)
+videoSize: 4032 * 1728 (7:3)
+videoSize: 3840 * 1644 (320:137)
+videoSize: 2520 * 1080 (7:3)
+videoSize: 1920 * 1080 (16:9)
+videoSize: 1680 * 720 (7:3)
+videoSize: 1080 * 1080 (1:1)
+videoSize: 1280 * 720 (16:9)
+videoSize: 1080 * 720 (3:2)
+videoSize: 960 * 720 (4:3)
+videoSize: 720 * 720 (1:1)
+videoSize: 640 * 480 (4:3)
+videoSize: 320 * 240 (4:3)
+videoSize: 176 * 144 (11:9)
+------------------------------------------
+Camera ID: 3
+Camera Facing: BACK
+Hardware Support Level:LIMITED
+Manual exposure:1
+Auto exposure:1
+Auto exposure, always flash:0
+Auto exposure, auto flash:0
+Auto exposure, auto flash, red eye reduction:0
+AE Lock:1
+Compensation Range: [-6, 6]
+Compensation Step: 1/3
+Target FPS  Range: [1, 10]
+Target FPS  Range: [10, 10]
+Target FPS  Range: [1, 15]
+Target FPS  Range: [15, 15]
+Target FPS  Range: [1, 24]
+Target FPS  Range: [24, 24]
+Target FPS  Range: [1, 25]
+Target FPS  Range: [25, 25]
+Target FPS  Range: [1, 30]
+Target FPS  Range: [30, 30]
+Target FPS  Range: [1, 60]
+Target FPS  Range: [60, 60]
+Manual focus:1
+Auto focus:1
+Auto focus continuous picture:1
+Auto focus continuous video:1
+Auto focus macro:1
+Auto focus EDOF:0
+White balance off:1
+Automatic white balance:1
+WB: cloudy day:1
+WB: daylight:1
+WB: fluorescent:1
+WB: incandescent:1
+WB: shade:1
+WB: twilight:0
+WB: warm fluorescent:0
+AWB Lock:1
+RawCapture:1
+BurstCapture:1
+availableCapability: BACKWARD_COMPATIBLE
+availableCapability: MANUAL_SENSOR
+availableCapability: READ_SENSOR_SETTINGS
+availableCapability: RAW
+Stabilization Mode: Optical
+Stabilization Mode: Video
+previewSize: 4288 * 3216 (4:3)
+previewSize: 4032 * 3024 (4:3)
+previewSize: 4032 * 2688 (3:2)
+previewSize: 4032 * 2268 (16:9)
+previewSize: 3024 * 3024 (1:1)
+previewSize: 3840 * 2160 (16:9)
+previewSize: 4032 * 1728 (7:3)
+previewSize: 3840 * 1644 (320:137)
+previewSize: 2520 * 1080 (7:3)
+previewSize: 1920 * 1080 (16:9)
+previewSize: 1680 * 720 (7:3)
+previewSize: 1080 * 1080 (1:1)
+previewSize: 1280 * 720 (16:9)
+previewSize: 1080 * 720 (3:2)
+previewSize: 960 * 720 (4:3)
+previewSize: 720 * 720 (1:1)
+previewSize: 640 * 480 (4:3)
+previewSize: 320 * 240 (4:3)
+previewSize: 176 * 144 (11:9)
+photoSize: 4288 * 3216 (4:3)
+photoSize: 4032 * 3024 (4:3)
+photoSize: 4032 * 2688 (3:2)
+photoSize: 4032 * 2268 (16:9)
+photoSize: 3024 * 3024 (1:1)
+photoSize: 3840 * 2160 (16:9)
+photoSize: 4032 * 1728 (7:3)
+photoSize: 3840 * 1644 (320:137)
+photoSize: 1920 * 1080 (16:9)
+photoSize: 1080 * 1080 (1:1)
+photoSize: 1280 * 720 (16:9)
+photoSize: 640 * 480 (4:3)
+photoSize: 320 * 240 (4:3)
+videoSize: 4288 * 3216 (4:3)
+videoSize: 4032 * 3024 (4:3)
+videoSize: 4032 * 2688 (3:2)
+videoSize: 4032 * 2268 (16:9)
+videoSize: 3024 * 3024 (1:1)
+videoSize: 3840 * 2160 (16:9)
+videoSize: 4032 * 1728 (7:3)
+videoSize: 3840 * 1644 (320:137)
+videoSize: 2520 * 1080 (7:3)
+videoSize: 1920 * 1080 (16:9)
+videoSize: 1680 * 720 (7:3)
+videoSize: 1080 * 1080 (1:1)
+videoSize: 1280 * 720 (16:9)
+videoSize: 1080 * 720 (3:2)
+videoSize: 960 * 720 (4:3)
+videoSize: 720 * 720 (1:1)
+videoSize: 640 * 480 (4:3)
+videoSize: 320 * 240 (4:3)
+videoSize: 176 * 144 (11:9)
+------------------------------------------
+Camera ID: 4
+Camera Facing: BACK
+Hardware Support Level:LIMITED
+Manual exposure:1
+Auto exposure:1
+Auto exposure, always flash:0
+Auto exposure, auto flash:0
+Auto exposure, auto flash, red eye reduction:0
+AE Lock:1
+Compensation Range: [-6, 6]
+Compensation Step: 1/3
+Target FPS  Range: [1, 10]
+Target FPS  Range: [10, 10]
+Target FPS  Range: [1, 15]
+Target FPS  Range: [15, 15]
+Target FPS  Range: [1, 24]
+Target FPS  Range: [24, 24]
+Target FPS  Range: [1, 25]
+Target FPS  Range: [25, 25]
+Target FPS  Range: [1, 30]
+Target FPS  Range: [30, 30]
+Target FPS  Range: [1, 60]
+Target FPS  Range: [60, 60]
+Manual focus:1
+Auto focus:1
+Auto focus continuous picture:1
+Auto focus continuous video:1
+Auto focus macro:1
+Auto focus EDOF:0
+White balance off:1
+Automatic white balance:1
+WB: cloudy day:1
+WB: daylight:1
+WB: fluorescent:1
+WB: incandescent:1
+WB: shade:1
+WB: twilight:0
+WB: warm fluorescent:0
+AWB Lock:1
+RawCapture:1
+BurstCapture:1
+availableCapability: BACKWARD_COMPATIBLE
+availableCapability: MANUAL_SENSOR
+availableCapability: READ_SENSOR_SETTINGS
+availableCapability: RAW
+Stabilization Mode: Video
+previewSize: 4032 * 3024 (4:3)
+previewSize: 4032 * 2688 (3:2)
+previewSize: 4032 * 2268 (16:9)
+previewSize: 3024 * 3024 (1:1)
+previewSize: 3840 * 2160 (16:9)
+previewSize: 4032 * 1728 (7:3)
+previewSize: 3840 * 1644 (320:137)
+previewSize: 2520 * 1080 (7:3)
+previewSize: 1920 * 1080 (16:9)
+previewSize: 1680 * 720 (7:3)
+previewSize: 1080 * 1080 (1:1)
+previewSize: 1280 * 720 (16:9)
+previewSize: 1080 * 720 (3:2)
+previewSize: 960 * 720 (4:3)
+previewSize: 720 * 720 (1:1)
+previewSize: 640 * 480 (4:3)
+previewSize: 320 * 240 (4:3)
+previewSize: 176 * 144 (11:9)
+photoSize: 4032 * 3024 (4:3)
+photoSize: 4032 * 2688 (3:2)
+photoSize: 4032 * 2268 (16:9)
+photoSize: 3024 * 3024 (1:1)
+photoSize: 3840 * 2160 (16:9)
+photoSize: 4032 * 1728 (7:3)
+photoSize: 3840 * 1644 (320:137)
+photoSize: 1920 * 1080 (16:9)
+photoSize: 1080 * 1080 (1:1)
+photoSize: 1280 * 720 (16:9)
+photoSize: 640 * 480 (4:3)
+photoSize: 320 * 240 (4:3)
+videoSize: 4032 * 3024 (4:3)
+videoSize: 4032 * 2688 (3:2)
+videoSize: 4032 * 2268 (16:9)
+videoSize: 3024 * 3024 (1:1)
+videoSize: 3840 * 2160 (16:9)
+videoSize: 4032 * 1728 (7:3)
+videoSize: 3840 * 1644 (320:137)
+videoSize: 2520 * 1080 (7:3)
+videoSize: 1920 * 1080 (16:9)
+videoSize: 1680 * 720 (7:3)
+videoSize: 1080 * 1080 (1:1)
+videoSize: 1280 * 720 (16:9)
+videoSize: 1080 * 720 (3:2)
+videoSize: 960 * 720 (4:3)
+videoSize: 720 * 720 (1:1)
+videoSize: 640 * 480 (4:3)
+videoSize: 320 * 240 (4:3)
+videoSize: 176 * 144 (11:9)
+
+Screen information
+Foldable: Unknown
+Fold evidence: Unavailable
+Reported posture: Unavailable
+Current display: Built-in Screen
+Discovered screen configurations:
+Built-in Screen (current): 1080 × 2520 pixels; 6.1 inches (approx.)
+Discovery is partial. Fold or unfold to reveal additional configurations; inactive screens may be hidden.
+
+Memory information
+Memory status: available
+Advertised RAM: Unsupported on this Android version
+Total RAM (OS-accessible): 7.49 GiB (8037163008 bytes)
+Available RAM: 1.44 GiB (1551486976 bytes)
+Used RAM (estimated): 6.04 GiB (6485676032 bytes)
+Low-memory threshold: 0.21 GiB (226492416 bytes)
+Low-memory state: No
+Memory measured at: 2026-12-30T06:24:03.256Z
+Total RAM excludes hardware-reserved memory. Available RAM includes reclaimable memory; estimated used RAM is total minus available. Values are a snapshot and may change.

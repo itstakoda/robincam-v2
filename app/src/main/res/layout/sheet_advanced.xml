@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="#44FFFFFF"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PHOTO FORMAT"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:id="@+id/sheetFormatRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp" />
+
+        <!-- Grid Mode -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="COMPOSITION GRID"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:id="@+id/sheetGridRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp" />
+
+        <!-- Self Timer -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SELF-TIMER"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:id="@+id/sheetTimerRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp" />
+
+        <!-- AEB Exposure Bracketing -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="EXPOSURE BRACKETING"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:id="@+id/sheetAebRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/stroke_subtle"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Toggles -->
+        <TextView
+            android:id="@+id/btnCameraInfo"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:text="Camera information"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swLevel"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Electronic Horizon Level"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swHistogram"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Live RGB Histogram (ETTR aid)"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swOis"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Optical Stabilization (OIS)"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swVolumeShutter"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Volume Keys Trigger Shutter"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/stroke_subtle"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="RAW PIPELINE &amp; DNG METADATA"
+            android:textColor="@color/accent"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="6dp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swShadingOff"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Shading correction off (RAW-only mode)"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swLensShadingMap"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Embed Lens Shading Map Metadata"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Metadata only — lets Lightroom/Capture One remove lens vignetting without altering RAW Bayer sensor pixels."
+            android:textColor="@color/text_muted"
+            android:textSize="11sp"
+            android:layout_marginBottom="6dp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swEmbedThumb"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="Embed Preview Thumbnail in DNG"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Stores a tiny IFD0 thumbnail for instant browsing in Google Photos &amp; Gallery. Never modifies RAW pixels."
+            android:textColor="@color/text_muted"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+</ScrollView>
