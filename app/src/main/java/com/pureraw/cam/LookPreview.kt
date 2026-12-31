@@ -8,6 +8,16 @@ import android.graphics.ColorMatrix
  */
 fun LookProfile.previewMatrix(): ColorMatrix {
     val (saturation, contrast) = when (id) {
+        // Original 9 looks (unmodified)
+        "viv" -> 1.24f to 1.12f
+        "nat" -> 0.90f to 1.00f
+        "cls" -> 0.88f to 1.10f
+        "cnt" -> 0.82f to 1.07f
+        "etn" -> 0.85f to 0.93f
+        "bw_nat" -> 0f to 1.06f
+        "bw_hc" -> 0f to 1.35f
+        "blu" -> 0f to 1.10f
+        // Added calibrated Leica Looks
         "leica_classic_vivid" -> 1.12f to 1.08f
         "leica_contemporary" -> 0.90f to 1.07f
         "leica_desert_blue" -> 0.95f to 1.06f
@@ -18,6 +28,12 @@ fun LookProfile.previewMatrix(): ColorMatrix {
         else -> 1.00f to 1.04f
     }
     val (r, g, b) = when (id) {
+        // Original 9 looks
+        "cls" -> Triple(1.04f, 1.00f, 0.92f)
+        "cnt" -> Triple(1.00f, 0.98f, 1.03f)
+        "etn" -> Triple(1.03f, 1.01f, 0.97f)
+        "blu" -> Triple(0.62f, 0.84f, 1.16f)
+        // Added calibrated Leica Looks
         "leica_classic_vivid" -> Triple(1.035f, 1.005f, 0.955f)
         "leica_contemporary" -> Triple(1.00f, 0.995f, 1.025f)
         "leica_desert_blue" -> Triple(1.015f, 0.995f, 1.02f)

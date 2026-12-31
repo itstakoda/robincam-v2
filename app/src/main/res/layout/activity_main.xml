@@ -51,7 +51,7 @@
             android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:letterSpacing="0.06"
-            android:text="FN 2"
+            android:text="SETTINGS"
             android:textColor="#FFF5F5F5"
             android:textSize="12sp"
             android:textStyle="bold"

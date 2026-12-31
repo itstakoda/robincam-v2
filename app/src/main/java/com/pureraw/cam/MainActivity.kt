@@ -231,15 +231,24 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupListeners() {
-        for ((id, slot) in listOf(R.id.btnFn1 to 1, R.id.btnFn2 to 2)) {
-            findViewById<View>(id).apply {
-                setOnClickListener { showFunctionSheet(slot) }
-                setOnLongClickListener {
-                    val function = if (slot == 1) prefs.fn1Function else prefs.fn2Function
-                    runFunction(function)
-                    Toast.makeText(context, "${functionName(function)}: ${functionValue(function)}", Toast.LENGTH_SHORT).show()
-                    true
-                }
+        findViewById<View>(R.id.btnFn1).apply {
+            setOnClickListener { showFunctionSheet(1) }
+            setOnLongClickListener {
+                val function = prefs.fn1Function
+                runFunction(function)
+                Toast.makeText(context, "${functionName(function)}: ${functionValue(function)}", Toast.LENGTH_SHORT).show()
+                true
+            }
+        }
+        findViewById<View>(R.id.btnFn2).apply {
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                showAdvancedSheet()
+            }
+            setOnLongClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                showModeSheet()
+                true
             }
         }
         tvExposureMode.setOnClickListener { toggleExposureMode() }
@@ -751,6 +760,10 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun onHalfPress() {
         halfPressed = true
         releaseAfterShot = false
+        if (params.manualFocus) {
+            params = params.copy(manualFocus = false)
+            refreshControls()
+        }
         viewfinder.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         val scanning = controller.halfPress()
         focusState = if (scanning) FocusState.SCANNING else FocusState.DONE

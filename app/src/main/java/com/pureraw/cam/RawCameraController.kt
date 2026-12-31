@@ -468,7 +468,19 @@ class RawCameraController(
         }
     }
 
+    private fun pickAutoAeFpsRange(info: RawCameraInfo): Range<Int>? {
+        val ranges = info.characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+            ?: return null
+        // Prefer a flexible range capped at 30 fps (e.g. [10, 30] or [15, 30]) so AE can extend
+        // exposure in low light instead of getting stuck at a fixed high frame rate.
+        return ranges
+            .filter { it.upper <= 30 }
+            .maxWithOrNull(compareBy<Range<Int>>({ it.upper }, { it.upper - it.lower }))
+            ?: ranges.minByOrNull { it.lower }
+    }
+
     private fun applyCaptureParams(builder: CaptureRequest.Builder, info: RawCameraInfo) {
+        builder.set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO)
         if (params.manualExposure) {
             builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
             builder.set(
@@ -482,6 +494,9 @@ class RawCameraController(
             builder.set(CaptureRequest.SENSOR_FRAME_DURATION, maxOf(params.manualShutterNs, 33_333_333L))
         } else {
             builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
+            pickAutoAeFpsRange(info)?.let {
+                builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it)
+            }
             val compRange = info.characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE)
             if (compRange != null) {
                 builder.set(
@@ -505,6 +520,7 @@ class RawCameraController(
             )
         }
         builder.set(CaptureRequest.CONTROL_AE_LOCK, halfPressed && !params.manualExposure)
+        builder.set(CaptureRequest.CONTROL_AWB_LOCK, false)
 
         // Sets preview white balance and DNG AsShotNeutral metadata only (does not alter RAW Bayer pixels)
         applyWhiteBalance(builder, info)
@@ -618,6 +634,8 @@ class RawCameraController(
         val cy = (activeArray.top + sensorNormY * activeArray.height()).roundToInt()
         val halfW = (activeArray.width() * 0.08f).roundToInt().coerceAtLeast(100)
         val halfH = (activeArray.height() * 0.08f).roundToInt().coerceAtLeast(100)
+        val aeHalfW = (activeArray.width() * 0.18f).roundToInt().coerceAtLeast(220)
+        val aeHalfH = (activeArray.height() * 0.18f).roundToInt().coerceAtLeast(220)
 
         val focusRect = Rect(
             (cx - halfW).coerceIn(activeArray.left, activeArray.right - 1),
@@ -625,20 +643,28 @@ class RawCameraController(
             (cx + halfW).coerceIn(activeArray.left + 1, activeArray.right),
             (cy + halfH).coerceIn(activeArray.top + 1, activeArray.bottom)
         )
-        val metering = arrayOf(MeteringRectangle(focusRect, MeteringRectangle.METERING_WEIGHT_MAX))
+        val aeRect = Rect(
+            (cx - aeHalfW).coerceIn(activeArray.left, activeArray.right - 1),
+            (cy - aeHalfH).coerceIn(activeArray.top, activeArray.bottom - 1),
+            (cx + aeHalfW).coerceIn(activeArray.left + 1, activeArray.right),
+            (cy + aeHalfH).coerceIn(activeArray.top + 1, activeArray.bottom)
+        )
+        val afMetering = arrayOf(MeteringRectangle(focusRect, MeteringRectangle.METERING_WEIGHT_MAX))
+        val aeMetering = arrayOf(MeteringRectangle(aeRect, MeteringRectangle.METERING_WEIGHT_MAX))
 
         try {
             if (!params.manualFocus && info.minFocusDistance > 0f) {
                 tapHeld = true
                 bgHandler?.removeCallbacks(releaseTapHold)
                 bgHandler?.postDelayed(releaseTapHold, 5000L)
-                builder.set(CaptureRequest.CONTROL_AF_REGIONS, metering)
+                builder.set(CaptureRequest.CONTROL_AF_REGIONS, afMetering)
                 builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO)
                 builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START)
             }
             if (!params.manualExposure) {
-                builder.set(CaptureRequest.CONTROL_AE_REGIONS, metering)
-                builder.set(CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER, CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER_START)
+                // Wider AE region lets exposure adapt smoothly without dark-spot stalling.
+                builder.set(CaptureRequest.CONTROL_AE_REGIONS, aeMetering)
+                builder.set(CaptureRequest.CONTROL_AE_LOCK, false)
             }
             session.capture(builder.build(), previewCallback, bgHandler)
             // Reset trigger immediately on the repeating request
@@ -650,13 +676,16 @@ class RawCameraController(
     }
 
     /**
-     * Half-press of the Xperia shutter button: lock exposure and focus.
+     * Half-press of the Xperia shutter button: always switch to autofocus and lock AE/AF.
      * Returns true when an autofocus scan was started and onFocusResult will follow.
      */
     fun halfPress(): Boolean {
         val info = activeInfo ?: return false
         if (captureSession == null) return false
-        val scan = !params.manualFocus && info.minFocusDistance > 0f
+        if (params.manualFocus) {
+            params = params.copy(manualFocus = false)
+        }
+        val scan = info.minFocusDistance > 0f
         onCamera { halfPressOnCameraThread(scan) }
         return scan
     }
@@ -670,11 +699,13 @@ class RawCameraController(
         }
         halfPressed = true
         bgHandler?.removeCallbacks(releaseTapHold)
-        applyPreviewSettings() // locks AE and switches AF to AUTO
+        // Push synchronously so CONTROL_AF_MODE_AUTO is active before CONTROL_AF_TRIGGER_START fires.
+        pushPreviewRequest()
         if (!scan) return
         try {
             afTriggerFrame = Long.MAX_VALUE
             awaitingFocus = true
+            builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO)
             builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START)
             session.capture(builder.build(), object : CameraCaptureSession.CaptureCallback() {
                 override fun onCaptureStarted(
@@ -687,6 +718,7 @@ class RawCameraController(
                 }
             }, bgHandler)
             builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE)
+            session.setRepeatingRequest(builder.build(), previewCallback, bgHandler)
         } catch (_: Exception) {
             awaitingFocus = false
             callbacks.onFocusResult(false)
@@ -714,7 +746,7 @@ class RawCameraController(
             builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE)
         } catch (_: Exception) {
         }
-        applyPreviewSettings()
+        pushPreviewRequest()
     }
 
     fun getEvStep(info: RawCameraInfo): Float {
