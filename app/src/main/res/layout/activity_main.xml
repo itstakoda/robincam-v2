@@ -165,7 +165,7 @@
                     android:id="@+id/tvLensCardBrand"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Summilux-M"
+                    android:text="Simulated"
                     android:textColor="#FFF5F5F5"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -175,7 +175,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFeatureSettings="tnum"
-                    android:text="28 f/1.4 ASPH."
+                    android:text="28 style f/1.4"
                     android:textColor="#FFD0D0D5"
                     android:textSize="13sp"
                     android:typeface="monospace" />
@@ -572,7 +572,7 @@
                     android:fontFeatureSettings="tnum"
                     android:gravity="center"
                     android:lineSpacingMultiplier="0.95"
-                    android:text="28\nSLX"
+                    android:text="28\nSIM"
                     android:textColor="#FFF5F5F5"
                     android:textSize="11sp"
                     android:textStyle="bold"

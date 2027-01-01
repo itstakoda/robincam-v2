@@ -33,6 +33,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -200,9 +201,12 @@ class RawCameraController(
 
     fun shutdown() {
         closeCamera()
-        stopThread() // quitSafely still runs the queued close
-        ioExecutor.execute { glRenderer.release() } // after any JPEG still being saved
-        ioExecutor.shutdown()
+        // Queued behind the close on the camera thread, so the reader close is submitted first.
+        onCamera {
+            ioExecutor.execute { glRenderer.release() } // after any JPEG still being saved
+            ioExecutor.shutdown()
+        }
+        stopThread() // quitSafely still runs the queued work
     }
 
     fun openCamera(requested: RawCameraInfo, textureView: TextureView) =
@@ -471,12 +475,7 @@ class RawCameraController(
     private fun pickAutoAeFpsRange(info: RawCameraInfo): Range<Int>? {
         val ranges = info.characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
             ?: return null
-        // Prefer a flexible range capped at 30 fps (e.g. [10, 30] or [15, 30]) so AE can extend
-        // exposure in low light instead of getting stuck at a fixed high frame rate.
-        return ranges
-            .filter { it.upper <= 30 }
-            .maxWithOrNull(compareBy<Range<Int>>({ it.upper }, { it.upper - it.lower }))
-            ?: ranges.minByOrNull { it.lower }
+        return AeFpsRange.pick(ranges.map { it.lower to it.upper })?.let { Range(it.first, it.second) }
     }
 
     private fun applyCaptureParams(builder: CaptureRequest.Builder, info: RawCameraInfo) {
@@ -676,16 +675,14 @@ class RawCameraController(
     }
 
     /**
-     * Half-press of the Xperia shutter button: always switch to autofocus and lock AE/AF.
+     * Half-press of the Xperia shutter button: lock exposure, and focus too unless in manual focus.
      * Returns true when an autofocus scan was started and onFocusResult will follow.
      */
     fun halfPress(): Boolean {
         val info = activeInfo ?: return false
         if (captureSession == null) return false
-        if (params.manualFocus) {
-            params = params.copy(manualFocus = false)
-        }
-        val scan = info.minFocusDistance > 0f
+        // Manual focus is kept: half-press then only locks exposure.
+        val scan = !params.manualFocus && info.minFocusDistance > 0f
         onCamera { halfPressOnCameraThread(scan) }
         return scan
     }
@@ -978,7 +975,8 @@ class RawCameraController(
         var bytes = ByteArray(buffer.remaining())
         buffer.get(bytes)
         try {
-            bytes = applyLook(bytes, shot.orientationDeg)
+            // "Original" writes the camera's JPEG byte for byte, EXIF included
+            if (prefs.lookId != Looks.ORIGINAL_ID) bytes = applyLook(bytes, shot.orientationDeg)
         } catch (e: Throwable) { // includes OutOfMemoryError: keep the unfiltered JPEG
             callbacks.onCaptureFailed("Look not applied: ${e.message}")
         }
@@ -1090,16 +1088,18 @@ class RawCameraController(
         }
         cameraDevice = null
         discardPending()
-        try {
-            rawImageReader?.close()
-        } catch (_: Exception) {
-        }
+        // A save in progress may still hold an Image, and closing its reader would invalidate it.
+        // The save executor is single-threaded, so this close runs after every queued save.
+        val readers = listOfNotNull(rawImageReader, jpegImageReader)
+        readers.forEach { it.setOnImageAvailableListener(null, null) }
         rawImageReader = null
-        try {
-            jpegImageReader?.close()
-        } catch (_: Exception) {
-        }
         jpegImageReader = null
+        val closeReaders = Runnable { readers.forEach { runCatching { it.close() } } }
+        try {
+            ioExecutor.execute(closeReaders)
+        } catch (_: RejectedExecutionException) {
+            closeReaders.run()
+        }
         isCapturing = false
     }
 }

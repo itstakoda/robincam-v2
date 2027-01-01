@@ -14,7 +14,7 @@ uniform float uGrainStrength;     // 0.0-0.02 subtle, 0.045-0.065 BW HC
 uniform float uVignetteAmount;    // 0.0 to 0.65 radial edge falloff
 uniform float uTimeSeed;          // Frame seed for non-static grain
 uniform float uIsMonochrome;      // 1.0 for B&W looks to ensure neutral grain/channels
-uniform float uUseLinearLut;      // 1.0 for calibrated Leica Looks (pre-LUT linearization), 0.0 for original looks
+uniform float uFineGrain;      // 1.0 for per-pixel grain, 0.0 for the softer original grain
 
 float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -27,20 +27,10 @@ void main() {
     vec3 clampedRGB = clamp(rawColor.rgb, 0.0, 1.0);
     float lutSize = float(textureSize(uLut3D, 0).x);
 
-    vec3 graded;
-    if (uUseLinearLut > 0.5) {
-        // Pre-LUT linearization for filmic roll-off (new calibrated Leica Looks)
-        vec3 linearRGB = pow(clampedRGB, vec3(2.2));
-        vec3 lutCoord = clamp(linearRGB, 0.0, 1.0) * ((lutSize - 1.0) / lutSize) + 0.5 / lutSize;
-        vec3 lutRGB = texture(uLut3D, lutCoord).rgb;
-        graded = mix(linearRGB, lutRGB, uLutIntensity);
-        graded = pow(clamp(graded, 0.0, 1.0), vec3(1.0 / 2.2));
-    } else {
-        // Original direct trilinear 3D LUT interpolation (preserves original 9 looks exactly)
-        vec3 lutCoord = clampedRGB * ((lutSize - 1.0) / lutSize) + 0.5 / lutSize;
-        vec3 mappedRGB = texture(uLut3D, lutCoord).rgb;
-        graded = mix(rawColor.rgb, mappedRGB, uLutIntensity);
-    }
+    // Every look's curve is defined on display-encoded values, so sample the LUT with them directly
+    vec3 lutCoord = clampedRGB * ((lutSize - 1.0) / lutSize) + 0.5 / lutSize;
+    vec3 mappedRGB = texture(uLut3D, lutCoord).rgb;
+    vec3 graded = mix(rawColor.rgb, mappedRGB, uLutIntensity);
 
     // Optional neutral luminance guard for B&W looks
     if (uIsMonochrome > 0.5) {
@@ -67,7 +57,7 @@ void main() {
 
     // 3. Luminance-scaled film grain
     if (uGrainStrength > 0.001) {
-        if (uUseLinearLut > 0.5) {
+        if (uFineGrain > 0.5) {
             float noise = (hash12(gl_FragCoord.xy + uTimeSeed) - 0.5) * 2.0;
             detailed = clamp(detailed + noise * uGrainStrength * midtoneMask, 0.0, 1.0);
         } else {
@@ -78,7 +68,7 @@ void main() {
         }
     }
 
-    // 4. Radial edge vignette (rangefinder optical falloff)
+    // 4. Radial edge vignette (optical falloff)
     if (uVignetteAmount > 0.001) {
         vec2 centered = vTexCoord - vec2(0.5);
         float dist = length(centered * vec2(1.0, 0.85));
