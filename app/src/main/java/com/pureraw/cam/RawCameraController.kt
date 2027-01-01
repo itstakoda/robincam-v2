@@ -905,11 +905,27 @@ class RawCameraController(
         val jpeg = jpegByTime.remove(timestamp)
 
         ioExecutor.execute {
+            // The DNG is the original capture: save it first, and never let one file's failure skip the other.
+            val failures = mutableListOf<String>()
             try {
-                if (jpeg != null) writeJpeg(jpeg, shot)
-                if (raw != null) writeDng(raw, result, shot)
-            } catch (e: Exception) {
-                callbacks.onCaptureFailed("Save failed: ${e.message}")
+                if (raw != null) {
+                    try {
+                        writeDng(raw, result, shot)
+                    } catch (e: Throwable) {
+                        failures += "DNG: ${e.message}"
+                    }
+                }
+                if (jpeg != null) {
+                    try {
+                        writeJpeg(jpeg, shot)
+                    } catch (e: Throwable) {
+                        failures += "JPEG: ${e.message}"
+                    }
+                }
+                // Reported after both writes, so a later "Saved" status cannot hide the error.
+                if (failures.isNotEmpty()) {
+                    callbacks.onCaptureFailed("Save failed. ${failures.joinToString("; ")}")
+                }
             } finally {
                 raw?.closeQuietly()
                 jpeg?.closeQuietly()
