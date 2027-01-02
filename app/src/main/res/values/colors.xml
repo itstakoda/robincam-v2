@@ -6,7 +6,7 @@
     <color name="stroke_subtle">#2A2A2A</color>
     <color name="accent">#E2001A</color>
     <color name="accent_dim">#4DE0312B</color>
-    <color name="leica_red">#E2001A</color>
+    <color name="signal_red">#E2001A</color>
     <color name="accent_green">#5BD16A</color>
     <color name="accent_red">#FF5252</color>
     <color name="text_primary">#F2F2F0</color>

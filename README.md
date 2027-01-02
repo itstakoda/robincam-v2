@@ -43,4 +43,4 @@ Settings, Camera information, Share report.
 ## Build
 
 Push to `main` or run the "Build PureRawCam APK" workflow, then download the APK from the run's artifacts.
-Locally: `gradle assembleDebug` with JDK 17 or newer, Gradle 8.8 and Android SDK 34.
+Locally: `gradle assembleDebug` with JDK 17 or newer, Gradle 8.7 and Android SDK 34.

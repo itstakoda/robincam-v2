@@ -363,7 +363,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun applyApertureMode() {
         val on = prefs.apertureMode
         depthEstimator.enabled = on
-        btnModeToggle.text = if (on) "A\nMODE" else "P\nMODE"
+        btnModeToggle.text = if (on) "FX\nMODE" else "P\nMODE"
         if (on) buildApertureBar() else {
             controller.clearDepth()
             hideLensCard.run()
@@ -386,7 +386,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             val selected = stop == prefs.virtualAperture
             val chip = TextView(this).apply {
                 text = label
-                contentDescription = "Virtual aperture f/$label"
+                contentDescription = "Simulated aperture f/$label"
                 textSize = 13f
                 typeface = Typeface.MONOSPACE
                 fontFeatureSettings = "tnum"
@@ -819,15 +819,11 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun onHalfPress() {
         halfPressed = true
         releaseAfterShot = false
-        if (params.manualFocus) {
-            params = params.copy(manualFocus = false)
-            refreshControls()
-        }
         viewfinder.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         val scanning = controller.halfPress()
         focusState = if (scanning) FocusState.SCANNING else FocusState.DONE
         overlayView.showHalfPress(if (scanning) null else true)
-        setFocusDot(if (scanning) R.color.leica_red else R.color.accent_green)
+        setFocusDot(if (scanning) R.color.signal_red else R.color.accent_green)
         mainHandler.removeCallbacks(focusTimeout)
         if (scanning) mainHandler.postDelayed(focusTimeout, 900L)
     }
@@ -846,7 +842,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         mainHandler.removeCallbacks(focusTimeout)
         focusState = FocusState.DONE
         overlayView.showHalfPress(focused)
-        setFocusDot(if (focused) R.color.accent_green else R.color.leica_red)
+        setFocusDot(if (focused) R.color.accent_green else R.color.signal_red)
         if (shotPending) {
             shotPending = false
             onShutterRequested()
@@ -1322,7 +1318,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             view.findViewById<View>(R.id.indicatorTabAperture).visibility = if (aperture) View.VISIBLE else View.INVISIBLE
 
             view.findViewById<TextView>(R.id.tvTileFormat).text = prefs.captureFormat.label.replace("JPEG", "JPG")
-            view.findViewById<TextView>(R.id.tvTileLooks).text = Looks.byId(prefs.lookId).code.removePrefix("LEICA ")
+            view.findViewById<TextView>(R.id.tvTileLooks).text = Looks.byId(prefs.lookId).code
             view.findViewById<ImageView>(R.id.ivTileFlash)
                 .setImageResource(if (params.torchOn) R.drawable.ic_flash_on else R.drawable.ic_flash_off)
             view.findViewById<TextView>(R.id.tvTileTimer).text = functionValue("timer").uppercase(Locale.US)
