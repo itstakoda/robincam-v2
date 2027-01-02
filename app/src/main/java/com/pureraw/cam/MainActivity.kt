@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private lateinit var tvModeIndicator: TextView
     private lateinit var tvExposureMode: TextView
     private lateinit var btnLookBadge: TextView
-    private lateinit var lookScroll: View
+    private lateinit var lookScroll: HorizontalScrollView
     private lateinit var lookBar: LinearLayout
     private lateinit var tvLookCard: TextView
     private lateinit var focusDot: View
