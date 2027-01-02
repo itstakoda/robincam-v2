@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
 /**
- * Isolated EGL / OpenGL ES 3.0 rendering pipeline for ROBIN Camera.
+ * Isolated EGL / OpenGL ES 3.0 rendering pipeline for Robcam.
  * - Pass 1: 3D LUT (trilinear) + procedural film grain + radial vignette
  * - Pass 2: Depth-aware Circle of Confusion (CoC) bokeh + cat-eye vignetting
  *

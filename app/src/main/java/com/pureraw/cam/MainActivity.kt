@@ -529,7 +529,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     }
 
     private fun debugReport(cam: RawCameraInfo): String = buildString {
-        appendLine("PureRawCam ${packageManager.getPackageInfo(packageName, 0).versionName}")
+        appendLine("Robcam ${packageManager.getPackageInfo(packageName, 0).versionName}")
         appendLine("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
         appendLine("Format ${prefs.captureFormat.label}, look ${Looks.byId(prefs.lookId).code}, OIS ${prefs.enableOis}")
         appendLine("Viewfinder ${viewfinder.width}x${viewfinder.height}, transform ${viewfinder.getTransform(null)}")
@@ -1269,7 +1269,20 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         dialog.setContentView(view)
         // The layout draws its own rounded background
         (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+
+        val glass = FrostedGlassDrawable(viewfinder, 28f * resources.displayMetrics.density)
+        glass.refresh()
+        view.background = glass
+        dialog.window?.setDimAmount(0.1f) // keep the scene visible around the panel
+        val update = object : Runnable {
+            override fun run() {
+                if (!dialog.isShowing) return
+                glass.refresh()
+                mainHandler.postDelayed(this, 120L)
+            }
+        }
         dialog.show()
+        mainHandler.post(update)
     }
 
     private fun showFunctionSheet(slot: Int) {
@@ -1373,7 +1386,6 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun showAdvancedSheet() {
         val dialog = BottomSheetDialog(this, R.style.PureRawSheetDialog)
         val view = layoutInflater.inflate(R.layout.sheet_advanced, null)
-        dialog.setContentView(view)
 
         val formatRow = view.findViewById<LinearLayout>(R.id.sheetFormatRow)
         view.findViewById<View>(R.id.btnCameraInfo).setOnClickListener { showDiagnosticsDialog() }
@@ -1495,7 +1507,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             }
         }
 
-        dialog.show()
+        showSheet(dialog, view)
     }
 
     private fun showDiagnosticsDialog() {
@@ -1520,8 +1532,8 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
                     MediaStore.Images.Media._ID,
                     MediaStore.MediaColumns.RELATIVE_PATH
                 )
-                val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
-                val selectionArgs = arrayOf("%PureRawCam%", "%ROBIN Camera%")
+                val selection = List(3) { "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }.joinToString(" OR ")
+                val selectionArgs = arrayOf("%Robcam%", "%PureRawCam%", "%ROBIN Camera%") // old folders too
                 val sort = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
                 contentResolver.query(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,

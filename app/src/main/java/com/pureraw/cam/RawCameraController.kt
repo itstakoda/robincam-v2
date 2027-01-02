@@ -652,10 +652,11 @@ class RawCameraController(
         val aeMetering = arrayOf(MeteringRectangle(aeRect, MeteringRectangle.METERING_WEIGHT_MAX))
 
         try {
+            // Also in manual focus, so a metering tap never stays active indefinitely
+            bgHandler?.removeCallbacks(releaseTapHold)
+            bgHandler?.postDelayed(releaseTapHold, 5000L)
             if (!params.manualFocus && info.minFocusDistance > 0f) {
                 tapHeld = true
-                bgHandler?.removeCallbacks(releaseTapHold)
-                bgHandler?.postDelayed(releaseTapHold, 5000L)
                 builder.set(CaptureRequest.CONTROL_AF_REGIONS, afMetering)
                 builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO)
                 builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START)
@@ -844,6 +845,10 @@ class RawCameraController(
                     }
                     applyProcessingFlags(this, info, isCapture = true)
                     applyCaptureParams(this, info)
+                    // Meter the photo where the viewfinder is metering (set by tapping)
+                    previewBuilder?.get(CaptureRequest.CONTROL_AE_REGIONS)?.let {
+                        set(CaptureRequest.CONTROL_AE_REGIONS, it)
+                    }
 
                     // Bracketing shifts shutter time only, with ISO held constant
                     if (offsets.size > 1) {
@@ -971,8 +976,8 @@ class RawCameraController(
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
             put(
                 MediaStore.MediaColumns.RELATIVE_PATH,
-                if (mime == "image/jpeg") "${Environment.DIRECTORY_PICTURES}/ROBIN Camera"
-                else "${Environment.DIRECTORY_DCIM}/PureRawCam"
+                if (mime == "image/jpeg") "${Environment.DIRECTORY_PICTURES}/Robcam"
+                else "${Environment.DIRECTORY_DCIM}/Robcam"
             )
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
@@ -1053,7 +1058,7 @@ class RawCameraController(
                     } catch (_: Exception) {
                     }
                 }
-                dng.setDescription("PureRawCam RAW_SENSOR • ${shot.info.label} • ${shot.info.cfaName}")
+                dng.setDescription("Robcam RAW_SENSOR • ${shot.info.label} • ${shot.info.cfaName}")
                 dng.writeImage(out, image)
             }
         }

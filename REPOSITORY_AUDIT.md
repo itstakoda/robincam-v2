@@ -217,3 +217,12 @@ Open: findings 10-18 and the Low items except `.gitignore`.
 Checked here: 6 unit tests pass, three shaders validate, controller and rendering code type-check
 against API 34 with AndroidX stubs, XML parses. **Not checked:** full app build
 (`MainActivity` was not compiled), CI, and anything on a phone.
+
+## 16. Robcam update
+- App renamed to Robcam; new launcher icon; new photos go to `DCIM/Robcam` and `Pictures/Robcam`
+  (gallery still lists the old folders).
+- Frosted-glass background on the three bottom sheets, drawn from the live viewfinder.
+- Exposure: AE frame-rate range back to a low floor (finding 8 reopened as a deliberate trade-off,
+  replacing the 30 fps lock above); AE region now applied to stills; metering tap expires in MF too.
+- Not built as a full app here and not tested on a phone. `MainActivity` and `GalleryActivity`
+  were not compiled.

@@ -1,4 +1,4 @@
-# PureRawCam for Sony Xperia 5 II
+# Robcam for Sony Xperia 5 II
 
 A minimal manual camera app. Black screen, a row of exposure dials and a two-stage shutter button.
 
@@ -22,7 +22,7 @@ In manual mode, shutter times longer than 1/15 s are shortened in the viewfinder
 
 ## Formats
 
-Files go to `DCIM/PureRawCam/`.
+Files go to `DCIM/Robcam/ (DNG) and Pictures/Robcam/ (JPEG)`.
 
 - **RAW+JPEG** (default): a DNG and a JPEG with the same name. The JPEG gets the phone's normal processing.
 - **RAW:** DNG only, with noise reduction, sharpening and other ISP processing switched off where the camera allows it.
@@ -42,5 +42,5 @@ Settings, Camera information, Share report.
 
 ## Build
 
-Push to `main` or run the "Build PureRawCam APK" workflow, then download the APK from the run's artifacts.
+Push to `main` or run the "Build Robcam APK" workflow, then download the APK from the run's artifacts.
 Locally: `gradle assembleDebug` with JDK 17 or newer, Gradle 8.7 and Android SDK 34.

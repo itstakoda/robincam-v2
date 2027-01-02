@@ -1,7 +1,7 @@
-# CLAUDE.md — ROBIN Camera (Sony Xperia 5 II / SOG02)
+# CLAUDE.md — Robcam (Sony Xperia 5 II / SOG02)
 
 ## Target & Scope
-- App Name: **ROBIN Camera** (update `app_name` in `strings.xml` and launcher labels).
+- App Name: **Robcam** (update `app_name` in `strings.xml` and launcher labels).
 - Platform: Android 12+ (API 31+, target SDK 33) in Kotlin + GLSL ES 3.0.
 - Device: Sony Xperia 5 II (SOG02), 1080x2520 display.
 - Priority: Professional still photography ONLY (RAW + JPEG). No video recording bloat.
@@ -21,7 +21,7 @@
    - Persist preferences synchronously (`edit(commit = true)`) rather than `apply()` so settings survive quick app kills.
    - Never delete explanatory comments documenting Camera2/HAL quirks. Keep `.github/workflows/build-apk.yml` intact.
 
-## UI Layout Contract (ROBIN Camera — Minimal Rangefinder Style)
+## UI Layout Contract (Robcam — Minimal Rangefinder Style)
 - **Canvas & Proportions:** Matte black (`#0A0A0A`) background. Viewfinder occupies the middle ~60% of the screen, framed by a black top bar and a black bottom control deck. No third-party brand names, logos, lens names or copied interfaces. The blur is simulated, with no depth sensing, and must be labelled so.
 - **Top Bar (Forehead):** Left `FN 1` button | Center AF-lock status dot (`#E2001A` / green) | Right `FN 2` button. Tapping `FN 1`/`FN 2` opens a "Choose Function" sheet (`File Format`, `Grid`, `Timer`, `Flash`, `Level Indicator`, `Histogram`, `Focus Peaking`) with `Done`.
 - **Viewfinder Overlays:** Top-left translucent live Histogram, subtle dashed Rule-of-Thirds Grid, optional Focus Peaking (`#E2001A` edge highlights), and Level indicator.

@@ -80,7 +80,7 @@
         android:id="@+id/tvEmptyGallery"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No photos yet.\nDNG: DCIM/PureRawCam/\nJPEG: Pictures/ROBIN Camera/"
+        android:text="No photos yet.\nDNG: DCIM/Robcam/\nJPEG: Pictures/Robcam/"
         android:gravity="center"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
