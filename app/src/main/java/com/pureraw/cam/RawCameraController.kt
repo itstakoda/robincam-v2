@@ -33,6 +33,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -200,9 +201,12 @@ class RawCameraController(
 
     fun shutdown() {
         closeCamera()
-        stopThread() // quitSafely still runs the queued close
-        ioExecutor.execute { glRenderer.release() } // after any JPEG still being saved
-        ioExecutor.shutdown()
+        // Queued behind the close on the camera thread, so the reader close is submitted first.
+        onCamera {
+            ioExecutor.execute { glRenderer.release() } // after any JPEG still being saved
+            ioExecutor.shutdown()
+        }
+        stopThread() // quitSafely still runs the queued work
     }
 
     fun openCamera(requested: RawCameraInfo, textureView: TextureView) =
@@ -471,12 +475,7 @@ class RawCameraController(
     private fun pickAutoAeFpsRange(info: RawCameraInfo): Range<Int>? {
         val ranges = info.characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
             ?: return null
-        // Prefer a flexible range capped at 30 fps (e.g. [10, 30] or [15, 30]) so AE can extend
-        // exposure in low light instead of getting stuck at a fixed high frame rate.
-        return ranges
-            .filter { it.upper <= 30 }
-            .maxWithOrNull(compareBy<Range<Int>>({ it.upper }, { it.upper - it.lower }))
-            ?: ranges.minByOrNull { it.lower }
+        return AeFpsRange.pick(ranges.map { it.lower to it.upper })?.let { Range(it.first, it.second) }
     }
 
     private fun applyCaptureParams(builder: CaptureRequest.Builder, info: RawCameraInfo) {
@@ -653,10 +652,11 @@ class RawCameraController(
         val aeMetering = arrayOf(MeteringRectangle(aeRect, MeteringRectangle.METERING_WEIGHT_MAX))
 
         try {
+            // Also in manual focus, so a metering tap never stays active indefinitely
+            bgHandler?.removeCallbacks(releaseTapHold)
+            bgHandler?.postDelayed(releaseTapHold, 5000L)
             if (!params.manualFocus && info.minFocusDistance > 0f) {
                 tapHeld = true
-                bgHandler?.removeCallbacks(releaseTapHold)
-                bgHandler?.postDelayed(releaseTapHold, 5000L)
                 builder.set(CaptureRequest.CONTROL_AF_REGIONS, afMetering)
                 builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO)
                 builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START)
@@ -676,16 +676,14 @@ class RawCameraController(
     }
 
     /**
-     * Half-press of the Xperia shutter button: always switch to autofocus and lock AE/AF.
+     * Half-press of the Xperia shutter button: lock exposure, and focus too unless in manual focus.
      * Returns true when an autofocus scan was started and onFocusResult will follow.
      */
     fun halfPress(): Boolean {
         val info = activeInfo ?: return false
         if (captureSession == null) return false
-        if (params.manualFocus) {
-            params = params.copy(manualFocus = false)
-        }
-        val scan = info.minFocusDistance > 0f
+        // Manual focus is kept: half-press then only locks exposure.
+        val scan = !params.manualFocus && info.minFocusDistance > 0f
         onCamera { halfPressOnCameraThread(scan) }
         return scan
     }
@@ -847,6 +845,10 @@ class RawCameraController(
                     }
                     applyProcessingFlags(this, info, isCapture = true)
                     applyCaptureParams(this, info)
+                    // Meter the photo where the viewfinder is metering (set by tapping)
+                    previewBuilder?.get(CaptureRequest.CONTROL_AE_REGIONS)?.let {
+                        set(CaptureRequest.CONTROL_AE_REGIONS, it)
+                    }
 
                     // Bracketing shifts shutter time only, with ISO held constant
                     if (offsets.size > 1) {
@@ -924,11 +926,27 @@ class RawCameraController(
         val jpeg = jpegByTime.remove(timestamp)
 
         ioExecutor.execute {
+            // The DNG is the original capture: save it first, and never let one file's failure skip the other.
+            val failures = mutableListOf<String>()
             try {
-                if (jpeg != null) writeJpeg(jpeg, shot)
-                if (raw != null) writeDng(raw, result, shot)
-            } catch (e: Exception) {
-                callbacks.onCaptureFailed("Save failed: ${e.message}")
+                if (raw != null) {
+                    try {
+                        writeDng(raw, result, shot)
+                    } catch (e: Throwable) {
+                        failures += "DNG: ${e.message}"
+                    }
+                }
+                if (jpeg != null) {
+                    try {
+                        writeJpeg(jpeg, shot)
+                    } catch (e: Throwable) {
+                        failures += "JPEG: ${e.message}"
+                    }
+                }
+                // Reported after both writes, so a later "Saved" status cannot hide the error.
+                if (failures.isNotEmpty()) {
+                    callbacks.onCaptureFailed("Save failed. ${failures.joinToString("; ")}")
+                }
             } finally {
                 raw?.closeQuietly()
                 jpeg?.closeQuietly()
@@ -958,8 +976,8 @@ class RawCameraController(
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
             put(
                 MediaStore.MediaColumns.RELATIVE_PATH,
-                if (mime == "image/jpeg") "${Environment.DIRECTORY_PICTURES}/ROBIN Camera"
-                else "${Environment.DIRECTORY_DCIM}/PureRawCam"
+                if (mime == "image/jpeg") "${Environment.DIRECTORY_PICTURES}/Robcam"
+                else "${Environment.DIRECTORY_DCIM}/Robcam"
             )
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
@@ -981,7 +999,8 @@ class RawCameraController(
         var bytes = ByteArray(buffer.remaining())
         buffer.get(bytes)
         try {
-            bytes = applyLook(bytes, shot.orientationDeg)
+            // "Original" writes the camera's JPEG byte for byte, EXIF included
+            if (prefs.lookId != Looks.ORIGINAL_ID) bytes = applyLook(bytes, shot.orientationDeg)
         } catch (e: Throwable) { // includes OutOfMemoryError: keep the unfiltered JPEG
             callbacks.onCaptureFailed("Look not applied: ${e.message}")
         }
@@ -1039,7 +1058,7 @@ class RawCameraController(
                     } catch (_: Exception) {
                     }
                 }
-                dng.setDescription("PureRawCam RAW_SENSOR • ${shot.info.label} • ${shot.info.cfaName}")
+                dng.setDescription("Robcam RAW_SENSOR • ${shot.info.label} • ${shot.info.cfaName}")
                 dng.writeImage(out, image)
             }
         }
@@ -1093,16 +1112,18 @@ class RawCameraController(
         }
         cameraDevice = null
         discardPending()
-        try {
-            rawImageReader?.close()
-        } catch (_: Exception) {
-        }
+        // A save in progress may still hold an Image, and closing its reader would invalidate it.
+        // The save executor is single-threaded, so this close runs after every queued save.
+        val readers = listOfNotNull(rawImageReader, jpegImageReader)
+        readers.forEach { it.setOnImageAvailableListener(null, null) }
         rawImageReader = null
-        try {
-            jpegImageReader?.close()
-        } catch (_: Exception) {
-        }
         jpegImageReader = null
+        val closeReaders = Runnable { readers.forEach { runCatching { it.close() } } }
+        try {
+            ioExecutor.execute(closeReaders)
+        } catch (_: RejectedExecutionException) {
+            closeReaders.run()
+        }
         isCapturing = false
     }
 }

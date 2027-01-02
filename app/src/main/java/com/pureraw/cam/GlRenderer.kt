@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
 /**
- * Isolated EGL / OpenGL ES 3.0 rendering pipeline for ROBIN Camera.
+ * Isolated EGL / OpenGL ES 3.0 rendering pipeline for Robcam.
  * - Pass 1: 3D LUT (trilinear) + procedural film grain + radial vignette
  * - Pass 2: Depth-aware Circle of Confusion (CoC) bokeh + cat-eye vignetting
  *
@@ -64,7 +64,7 @@ class GlRenderer(private val context: Context) {
     private var p1VignetteLoc = -1
     private var p1TimeSeedLoc = -1
     private var p1IsMonoLoc = -1
-    private var p1UseLinearLutLoc = -1
+    private var p1FineGrainLoc = -1
     private var p1FlipYLoc = -1
 
     // Pass 2 uniforms
@@ -86,7 +86,7 @@ class GlRenderer(private val context: Context) {
     @Volatile private var clarityStrength: Float = Looks.ALL.first().clarityStrength
     @Volatile private var grainStrength: Float = Looks.ALL.first().grainStrength
     @Volatile private var vignetteStrength: Float = Looks.ALL.first().vignetteStrength
-    @Volatile private var useLinearLut: Boolean = Looks.ALL.first().useLinearLut
+    @Volatile private var fineGrain: Boolean = Looks.ALL.first().fineGrain
     private var frameCounter = 0f
 
     // Pass 2 state (Virtual Aperture)
@@ -138,7 +138,7 @@ class GlRenderer(private val context: Context) {
         clarityStrength = look.clarityStrength
         grainStrength = look.grainStrength
         vignetteStrength = look.vignetteStrength
-        useLinearLut = look.useLinearLut
+        fineGrain = look.fineGrain
         renderHandler?.post { uploadLookLut(look) }
     }
 
@@ -319,7 +319,7 @@ class GlRenderer(private val context: Context) {
         GLES30.glUniform1f(p1VignetteLoc, vignetteStrength)
         GLES30.glUniform1f(p1TimeSeedLoc, frameCounter)
         GLES30.glUniform1f(p1IsMonoLoc, if (currentLook.isMonochrome) 1f else 0f)
-        GLES30.glUniform1f(p1UseLinearLutLoc, if (useLinearLut) 1f else 0f)
+        GLES30.glUniform1f(p1FineGrainLoc, if (fineGrain) 1f else 0f)
         GLES30.glUniform1f(p1FlipYLoc, if (flipY) 1f else 0f)
 
         GLES30.glBindVertexArray(vaoId)
@@ -503,7 +503,7 @@ class GlRenderer(private val context: Context) {
         p1VignetteLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uVignetteAmount")
         p1TimeSeedLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uTimeSeed")
         p1IsMonoLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uIsMonochrome")
-        p1UseLinearLutLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uUseLinearLut")
+        p1FineGrainLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uFineGrain")
         p1FlipYLoc = GLES30.glGetUniformLocation(pass1ProgramId, "uFlipY")
 
         // Pass 2 uniform locations

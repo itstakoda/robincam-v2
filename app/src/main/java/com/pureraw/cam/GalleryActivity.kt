@@ -115,8 +115,8 @@ class GalleryActivity : AppCompatActivity() {
                     MediaStore.MediaColumns.HEIGHT,
                     MediaStore.MediaColumns.RELATIVE_PATH
                 )
-                val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
-                val selectionArgs = arrayOf("%PureRawCam%", "%ROBIN Camera%")
+                val selection = List(3) { "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }.joinToString(" OR ")
+                val selectionArgs = arrayOf("%Robcam%", "%PureRawCam%", "%ROBIN Camera%") // old folders too
                 val sort = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
                 contentResolver.query(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -227,7 +227,7 @@ class GalleryActivity : AppCompatActivity() {
         AlertDialog.Builder(this, androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
             .setTitle("File info")
             .setMessage(
-                "File: ${item.name}\nPath: ${if (item.isRaw) "DCIM/PureRawCam" else "Pictures/ROBIN Camera"}/${item.name}\n\n${tvPreviewMeta.text}"
+                "File: ${item.name}\n\n${tvPreviewMeta.text}"
             )
             .setPositiveButton("OK", null)
             .show()

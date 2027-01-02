@@ -68,7 +68,7 @@ class PreferencesManager(context: Context) {
         set(value) = prefs.edit(commit = true) { putBoolean("aperture_mode", value) }
 
     var lensPresetId: String
-        get() = LensPresets.byId(prefs.getString("lens_preset", null) ?: "slx35").id
+        get() = LensPresets.byId(prefs.getString("lens_preset", null) ?: "sim35").id
         set(value) = prefs.edit(commit = true) { putString("lens_preset", value) }
 
     var virtualAperture: Float

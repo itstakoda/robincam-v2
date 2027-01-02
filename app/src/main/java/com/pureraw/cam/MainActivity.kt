@@ -363,7 +363,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun applyApertureMode() {
         val on = prefs.apertureMode
         depthEstimator.enabled = on
-        btnModeToggle.text = if (on) "A\nMODE" else "P\nMODE"
+        btnModeToggle.text = if (on) "FX\nMODE" else "P\nMODE"
         if (on) buildApertureBar() else {
             controller.clearDepth()
             hideLensCard.run()
@@ -386,7 +386,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             val selected = stop == prefs.virtualAperture
             val chip = TextView(this).apply {
                 text = label
-                contentDescription = "Virtual aperture f/$label"
+                contentDescription = "Simulated aperture f/$label"
                 textSize = 13f
                 typeface = Typeface.MONOSPACE
                 fontFeatureSettings = "tnum"
@@ -529,7 +529,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     }
 
     private fun debugReport(cam: RawCameraInfo): String = buildString {
-        appendLine("PureRawCam ${packageManager.getPackageInfo(packageName, 0).versionName}")
+        appendLine("Robcam ${packageManager.getPackageInfo(packageName, 0).versionName}")
         appendLine("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
         appendLine("Format ${prefs.captureFormat.label}, look ${Looks.byId(prefs.lookId).code}, OIS ${prefs.enableOis}")
         appendLine("Viewfinder ${viewfinder.width}x${viewfinder.height}, transform ${viewfinder.getTransform(null)}")
@@ -819,15 +819,11 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun onHalfPress() {
         halfPressed = true
         releaseAfterShot = false
-        if (params.manualFocus) {
-            params = params.copy(manualFocus = false)
-            refreshControls()
-        }
         viewfinder.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         val scanning = controller.halfPress()
         focusState = if (scanning) FocusState.SCANNING else FocusState.DONE
         overlayView.showHalfPress(if (scanning) null else true)
-        setFocusDot(if (scanning) R.color.leica_red else R.color.accent_green)
+        setFocusDot(if (scanning) R.color.signal_red else R.color.accent_green)
         mainHandler.removeCallbacks(focusTimeout)
         if (scanning) mainHandler.postDelayed(focusTimeout, 900L)
     }
@@ -846,7 +842,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         mainHandler.removeCallbacks(focusTimeout)
         focusState = FocusState.DONE
         overlayView.showHalfPress(focused)
-        setFocusDot(if (focused) R.color.accent_green else R.color.leica_red)
+        setFocusDot(if (focused) R.color.accent_green else R.color.signal_red)
         if (shotPending) {
             shotPending = false
             onShutterRequested()
@@ -1273,7 +1269,20 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         dialog.setContentView(view)
         // The layout draws its own rounded background
         (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+
+        val glass = FrostedGlassDrawable(viewfinder, 28f * resources.displayMetrics.density)
+        glass.refresh()
+        view.background = glass
+        dialog.window?.setDimAmount(0.1f) // keep the scene visible around the panel
+        val update = object : Runnable {
+            override fun run() {
+                if (!dialog.isShowing) return
+                glass.refresh()
+                mainHandler.postDelayed(this, 120L)
+            }
+        }
         dialog.show()
+        mainHandler.post(update)
     }
 
     private fun showFunctionSheet(slot: Int) {
@@ -1322,7 +1331,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             view.findViewById<View>(R.id.indicatorTabAperture).visibility = if (aperture) View.VISIBLE else View.INVISIBLE
 
             view.findViewById<TextView>(R.id.tvTileFormat).text = prefs.captureFormat.label.replace("JPEG", "JPG")
-            view.findViewById<TextView>(R.id.tvTileLooks).text = Looks.byId(prefs.lookId).code.removePrefix("LEICA ")
+            view.findViewById<TextView>(R.id.tvTileLooks).text = Looks.byId(prefs.lookId).code
             view.findViewById<ImageView>(R.id.ivTileFlash)
                 .setImageResource(if (params.torchOn) R.drawable.ic_flash_on else R.drawable.ic_flash_off)
             view.findViewById<TextView>(R.id.tvTileTimer).text = functionValue("timer").uppercase(Locale.US)
@@ -1377,7 +1386,6 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
     private fun showAdvancedSheet() {
         val dialog = BottomSheetDialog(this, R.style.PureRawSheetDialog)
         val view = layoutInflater.inflate(R.layout.sheet_advanced, null)
-        dialog.setContentView(view)
 
         val formatRow = view.findViewById<LinearLayout>(R.id.sheetFormatRow)
         view.findViewById<View>(R.id.btnCameraInfo).setOnClickListener { showDiagnosticsDialog() }
@@ -1499,7 +1507,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             }
         }
 
-        dialog.show()
+        showSheet(dialog, view)
     }
 
     private fun showDiagnosticsDialog() {
@@ -1524,8 +1532,8 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
                     MediaStore.Images.Media._ID,
                     MediaStore.MediaColumns.RELATIVE_PATH
                 )
-                val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
-                val selectionArgs = arrayOf("%PureRawCam%", "%ROBIN Camera%")
+                val selection = List(3) { "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }.joinToString(" OR ")
+                val selectionArgs = arrayOf("%Robcam%", "%PureRawCam%", "%ROBIN Camera%") // old folders too
                 val sort = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
                 contentResolver.query(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
