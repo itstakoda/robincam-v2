@@ -402,12 +402,45 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
             }
             apertureBar.addView(chip)
             if (selected) {
-                chip.post { apertureScroll.scrollTo(chip.left - (apertureScroll.width - chip.width) / 2, 0) }
+                chip.post { apertureScroll.smoothScrollTo(chip.left - (apertureScroll.width - chip.width) / 2, 0) }
             }
         }
     }
 
-    private val hideLensCard = Runnable { lensCard.visibility = View.GONE }
+    private fun smoothShow(view: View, shiftDp: Float = 8f, duration: Long = 190L) {
+        view.animate().cancel()
+        if (view.visibility == View.VISIBLE && view.alpha >= 0.99f) return
+        val dy = shiftDp * resources.displayMetrics.density
+        if (view.visibility != View.VISIBLE) {
+            view.alpha = 0f
+            view.translationY = dy
+            view.visibility = View.VISIBLE
+        }
+        view.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(duration)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
+    }
+
+    private fun smoothHide(view: View, shiftDp: Float = 6f, duration: Long = 150L) {
+        view.animate().cancel()
+        if (view.visibility != View.VISIBLE) return
+        val dy = shiftDp * resources.displayMetrics.density
+        view.animate()
+            .alpha(0f)
+            .translationY(dy)
+            .setDuration(duration)
+            .setInterpolator(android.view.animation.AccelerateInterpolator())
+            .withEndAction {
+                view.visibility = View.GONE
+                view.translationY = 0f
+            }
+            .start()
+    }
+
+    private val hideLensCard = Runnable { smoothHide(lensCard, shiftDp = 10f, duration = 220L) }
 
     private fun nextLensPreset() {
         val current = LensPresets.byId(prefs.lensPresetId)
@@ -418,40 +451,60 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         buildApertureBar()
         findViewById<TextView>(R.id.tvLensCardBrand).text = next.name.substringBefore(' ')
         findViewById<TextView>(R.id.tvLensCardSpec).text = next.name.substringAfter(' ')
-        lensCard.visibility = View.VISIBLE
+        smoothShow(lensCard, shiftDp = 12f, duration = 220L)
         mainHandler.removeCallbacks(hideLensCard)
         mainHandler.postDelayed(hideLensCard, 2200L)
     }
 
     private fun toggleLookBar() {
-        lookScroll.visibility = if (lookScroll.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        updateLensRow()
+        val opening = lookScroll.visibility != View.VISIBLE || lookScroll.alpha < 0.5f
+        if (opening) {
+            smoothShow(lookScroll, shiftDp = 6f, duration = 190L)
+        } else {
+            smoothHide(lookScroll, shiftDp = 4f, duration = 140L)
+        }
+        updateLensRow(looksOpen = opening)
     }
 
     /** The row above the shutter shows one of: look strip, focal pill (P) or lens code (A). */
-    private fun updateLensRow() {
-        val looks = lookScroll.visibility == View.VISIBLE
+    private fun updateLensRow(looksOpen: Boolean = lookScroll.visibility == View.VISIBLE && lookScroll.alpha > 0.5f) {
         val aperture = prefs.apertureMode
-        tvLookCard.visibility = if (looks) View.VISIBLE else View.GONE
-        if (looks) hideLensCard.run()
-        photoLensPill.visibility = if (!looks && !aperture) View.VISIBLE else View.GONE
-        lensCodeLayout.visibility = if (!looks && aperture) View.VISIBLE else View.GONE
+        if (looksOpen) {
+            smoothShow(tvLookCard, shiftDp = 10f, duration = 200L)
+            mainHandler.removeCallbacks(hideLensCard)
+            smoothHide(lensCard, shiftDp = 8f, duration = 140L)
+            smoothHide(photoLensPill, shiftDp = 4f, duration = 120L)
+            smoothHide(lensCodeLayout, shiftDp = 4f, duration = 120L)
+        } else {
+            smoothHide(tvLookCard, shiftDp = 6f, duration = 150L)
+            if (aperture) {
+                smoothHide(photoLensPill, shiftDp = 4f, duration = 120L)
+                smoothShow(lensCodeLayout, shiftDp = 6f, duration = 180L)
+            } else {
+                smoothHide(lensCodeLayout, shiftDp = 4f, duration = 120L)
+                smoothShow(photoLensPill, shiftDp = 6f, duration = 180L)
+            }
+        }
     }
 
     /** The middle strip holds the ruler, the f-stop dial or the white balance chips. */
-    private fun updateControlRow() {
-        val manual = paramStrip.visibility == View.VISIBLE
-        val stops = prefs.apertureMode && !manual
-        val wbChips = manual && activeDial == Dial.WB && params.wbKelvin == null // kelvin uses the ruler
-        apertureScroll.visibility = if (stops) View.VISIBLE else View.GONE
-        wbChipScroll.visibility = if (wbChips) View.VISIBLE else View.GONE
-        rulerSlider.visibility = if (!stops && !wbChips) View.VISIBLE else View.GONE
+    private fun updateControlRow(manualOpen: Boolean = paramStrip.visibility == View.VISIBLE && paramStrip.alpha > 0.5f) {
+        val stops = prefs.apertureMode && !manualOpen
+        val wbChips = manualOpen && activeDial == Dial.WB && params.wbKelvin == null // kelvin uses the ruler
+        if (stops) smoothShow(apertureScroll, shiftDp = 4f, duration = 170L) else smoothHide(apertureScroll, shiftDp = 4f, duration = 120L)
+        if (wbChips) smoothShow(wbChipScroll, shiftDp = 4f, duration = 170L) else smoothHide(wbChipScroll, shiftDp = 4f, duration = 120L)
+        if (!stops && !wbChips) smoothShow(rulerSlider, shiftDp = 4f, duration = 170L) else smoothHide(rulerSlider, shiftDp = 4f, duration = 120L)
     }
 
     private fun toggleParamStrip() {
-        paramStrip.visibility = if (paramStrip.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        val opening = paramStrip.visibility != View.VISIBLE || paramStrip.alpha < 0.5f
+        if (opening) {
+            smoothShow(paramStrip, shiftDp = 6f, duration = 190L)
+        } else {
+            smoothHide(paramStrip, shiftDp = 6f, duration = 150L)
+        }
         activeDial = Dial.EV
-        updateControlRow()
+        updateControlRow(manualOpen = opening)
         refreshControls()
     }
 
@@ -460,10 +513,16 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         btnLookBadge.text = look.code.replaceFirst(" ", "\n")
         tvLookCard.text = look.description
         for (i in 0 until lookBar.childCount) {
+            val child = lookBar.getChildAt(i) as TextView
             val selected = Looks.ALL[i].id == look.id
-            (lookBar.getChildAt(i) as TextView).setTextColor(
+            child.setTextColor(
                 ContextCompat.getColor(this, if (selected) R.color.accent else R.color.text_primary)
             )
+            if (selected) {
+                child.post {
+                    lookScroll.smoothScrollTo(child.left - (lookScroll.width - child.width) / 2, 0)
+                }
+            }
         }
         val matrix = if (prefs.captureFormat.jpeg) look.previewMatrix() else null
         viewfinder.setLayerPaint(matrix?.let { Paint().apply { colorFilter = ColorMatrixColorFilter(it) } })
@@ -770,7 +829,7 @@ class MainActivity : AppCompatActivity(), RawCameraCallbacks, SensorEventListene
         overlayView.showHalfPress(if (scanning) null else true)
         setFocusDot(if (scanning) R.color.leica_red else R.color.accent_green)
         mainHandler.removeCallbacks(focusTimeout)
-        if (scanning) mainHandler.postDelayed(focusTimeout, 1500L)
+        if (scanning) mainHandler.postDelayed(focusTimeout, 900L)
     }
 
     /** Full press waits for a running focus scan, so the frame is not taken mid-hunt. */

@@ -691,17 +691,32 @@ class RawCameraController(
     }
 
     private fun halfPressOnCameraThread(scan: Boolean) {
-        val session = captureSession
-        val builder = previewBuilder
-        if (session == null || builder == null) {
+        val session = captureSession ?: run {
+            if (scan) callbacks.onFocusResult(false)
+            return
+        }
+        val builder = previewBuilder ?: run {
+            if (scan) callbacks.onFocusResult(false)
+            return
+        }
+        val info = activeInfo ?: run {
             if (scan) callbacks.onFocusResult(false)
             return
         }
         halfPressed = true
         bgHandler?.removeCallbacks(releaseTapHold)
-        // Push synchronously so CONTROL_AF_MODE_AUTO is active before CONTROL_AF_TRIGGER_START fires.
-        pushPreviewRequest()
-        if (!scan) return
+        // Configure builder directly once so AF_MODE_AUTO + AF_TRIGGER_START go out in the very
+        // next frame with no redundant repeating request stalling the HAL queue.
+        applyProcessingFlags(builder, info, isCapture = false)
+        applyCaptureParams(builder, info)
+        if (params.manualExposure) keepPreviewFluid(builder, info)
+        if (!scan) {
+            try {
+                session.setRepeatingRequest(builder.build(), previewCallback, bgHandler)
+            } catch (_: Exception) {
+            }
+            return
+        }
         try {
             afTriggerFrame = Long.MAX_VALUE
             awaitingFocus = true
@@ -738,15 +753,19 @@ class RawCameraController(
     private fun cancelFocus() {
         val session = captureSession ?: return
         val builder = previewBuilder ?: return
+        val info = activeInfo ?: return
         try {
             builder.set(CaptureRequest.CONTROL_AF_REGIONS, null)
             builder.set(CaptureRequest.CONTROL_AE_REGIONS, null)
+            applyProcessingFlags(builder, info, isCapture = false)
+            applyCaptureParams(builder, info)
+            if (params.manualExposure) keepPreviewFluid(builder, info)
             builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_CANCEL)
             session.capture(builder.build(), previewCallback, bgHandler)
             builder.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE)
+            session.setRepeatingRequest(builder.build(), previewCallback, bgHandler)
         } catch (_: Exception) {
         }
-        pushPreviewRequest()
     }
 
     fun getEvStep(info: RawCameraInfo): Float {
